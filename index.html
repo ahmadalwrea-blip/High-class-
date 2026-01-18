@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>High Class | هاي كلاس للأناقة</title>
+    <style>
+        :root {
+            --primary-black: #000;
+            --luxury-gold: #d4af37;
+            --soft-white: #fcfcfc;
+            --whatsapp-color: #25D366;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: #f4f4f4;
+            color: #333;
+            padding-bottom: 100px; /* مساحة للسلة بالأسفل */
+        }
+
+        header {
+            background: #fff;
+            padding: 25px 10px;
+            text-align: center;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 4px;
+            color: var(--primary-black);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .search-box {
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        #searchInput {
+            width: 85%;
+            padding: 12px 25px;
+            border-radius: 30px;
+            border: 1px solid #ddd;
+            outline: none;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 15px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            transition: 0.4s ease;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 380px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 20px;
+            text-align: right;
+        }
+
+        .product-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 0 0 10px 0;
+        }
+
+        .product-price {
+            font-size: 22px;
+            color: var(--luxury-gold);
+            font-weight: 800;
+        }
+
+        /* زر الإضافة للسلة */
+        .add-to-cart-btn {
+            background-color: var(--primary-black);
+            color: white;
+            width: 100%;
+            padding: 16px;
+            border: none;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* شريط السلة السفلي */
+        .cart-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 2000;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .cart-info { text-align: right; }
+        .cart-count { font-weight: bold; color: var(--luxury-gold); }
+        .cart-note { font-size: 12px; color: #666; margin-top: 5px; }
+
+        .send-cart-btn {
+            background-color: var(--whatsapp-color);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* لوحة التحكم */
+        #adminArea {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            border: 2px solid var(--luxury-gold);
+            margin-bottom: 40px;
+            display: none;
+        }
+
+        .admin-input {
+            width: 96%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .btn-add {
+            background: var(--primary-black);
+            color: gold;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .secret-access {
+            position: fixed;
+            bottom: 80px; /* مرتفع قليلاً لكي لا يغطي السلة */
+            left: 10px;
+            background: transparent;
+            color: #ccc;
+            border: none;
+            font-size: 10px;
+            z-index: 2001;
+        }
+
+        .delete-btn {
+            background: #ff4d4d;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .products-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+            .product-image { height: 250px; }
+            .cart-bar { flex-direction: column; gap: 10px; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">High Class</div>
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="ابحثي عن قطعتك المفضلة..." onkeyup="filterItems()">
+    </div>
+</header>
+
+<div class="container">
+    <div id="adminArea">
+        <h2 style="text-align: center;">لوحة تحكم مولاي لإدارة المنتجات</h2>
+        <input type="text" id="nameInp" class="admin-input" placeholder="اسم المنتج">
+        <input type="text" id="priceInp" class="admin-input" placeholder="السعر (مثلاً: 250 ر.س)">
+        <input type="text" id="imgInp" class="admin-input" placeholder="رابط الصورة المباشر">
+        <button class="btn-add" onclick="saveProduct()">إضافة المنتج للمتجر فوراً</button>
+    </div>
+
+    <div class="products-grid" id="mainGrid"></div>
+</div>
+
+<div class="cart-bar" id="cartBar" style="display: none;">
+    <div class="cart-info">
+        <div>لديك <span id="cartCount" class="cart-count">0</span> منتجات في السلة</div>
+        <div class="cart-note">سيتواصل معك فريق العمل خلال 12 ساعة من إرسال الطلب</div>
+    </div>
+    <button class="send-cart-btn" onclick="sendWhatsAppOrder()">
+        إرسال الطلبية عبر الواتساب 💬
+    </button>
+</div>
+
+<button class="secret-access" onclick="openAdmin()">إدارة المتجر</button>
+
+<script>
+    const whatsappNumber = "963991970113";
+    const passCode = "3239080";
+
+    let myProducts = JSON.parse(localStorage.getItem('hc_data')) || [];
+    let cart = [];
+
+    function displayProducts(data) {
+        const grid = document.getElementById('mainGrid');
+        const isAdminVisible = document.getElementById('adminArea').style.display === 'block';
+        grid.innerHTML = "";
+
+        data.forEach((p, index) => {
+            grid.innerHTML += `
+                <div class="product-card">
+                    <img src="${p.image}" class="product-image" onerror="this.src='https://via.placeholder.com/400x500?text=Image+Error'">
+                    <div class="product-info">
+                        <h3 class="product-title">${p.name}</h3>
+                        <div class="product-price">${p.price}</div>
+                        ${isAdminVisible ? `<button class="delete-btn" onclick="removeProduct(${index})">حذف المنتج</button>` : ''}
+                    </div>
+                    <button class="add-to-cart-btn" onclick="addToCart('${p.name}', '${p.price}')">
+                        إضافة للسلة 🛒
+                    </button>
+                </div>
+            `;
+        });
+    }
+
+    // وظائف السلة
+    function addToCart(name, price) {
+        cart.push({ name, price });
+        updateCartUI();
+        // تأثير بسيط للتأكيد
+        alert("تمت إضافة " + name + " للسلة بنجاح يا مولاي");
+    }
+
+    function updateCartUI() {
+        const cartBar = document.getElementById('cartBar');
+        const cartCount = document.getElementById('cartCount');
+        
+        if (cart.length > 0) {
+            cartBar.style.display = 'flex';
+            cartCount.innerText = cart.length;
+        } else {
+            cartBar.style.display = 'none';
+        }
+    }
+
+    function sendWhatsAppOrder() {
+        if (cart.length === 0) return;
+
+        let itemsText = cart.map((item, index) => `${index + 1}- ${item.name} (${item.price})`).join('\n');
+        
+        const text = `مرحباً هاي كلاس..\nأرغب في طلب المنتجات التالية:\n\n${itemsText}\n\nيرجى تأكيد الطلب. (أعلم أنكم ستتواصلون معي خلال 12 ساعة)`;
+        
+        const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`;
+        window.open(url, '_blank');
+        
+        // تفريغ السلة بعد الإرسال (اختياري)
+        // cart = [];
+        // updateCartUI();
+    }
+
+    // إدارة المتجر (كما كانت)
+    function openAdmin() {
+        const check = prompt("يرجى إدخال رمز الوصول السري يا مولاي:");
+        if (check === passCode) {
+            document.getElementById('adminArea').style.display = 'block';
+            displayProducts(myProducts);
+            alert("تم الدخول بنجاح.");
+        } else {
+            alert("الرمز غير صحيح.");
+        }
+    }
+
+    function saveProduct() {
+        const name = document.getElementById('nameInp').value;
+        const price = document.getElementById('priceInp').value;
+        const image = document.getElementById('imgInp').value;
+
+        if (name && price && image) {
+            myProducts.push({ name, price, image });
+            localStorage.setItem('hc_data', JSON.stringify(myProducts));
+            displayProducts(myProducts);
+            document.getElementById('nameInp').value = "";
+            document.getElementById('priceInp').value = "";
+            document.getElementById('imgInp').value = "";
+        } else {
+            alert("يرجى ملء جميع البيانات");
+        }
+    }
+
+    function removeProduct(idx) {
+        if (confirm("هل تريد حذف هذا الموديل نهائياً؟")) {
+            myProducts.splice(idx, 1);
+            localStorage.setItem('hc_data', JSON.stringify(myProducts));
+            displayProducts(myProducts);
+        }
+    }
+
+    function filterItems() {
+        const val = document.getElementById('searchInput').value.toLowerCase();
+        const filtered = myProducts.filter(p => p.name.toLowerCase().includes(val));
+        displayProducts(filtered);
+    }
+
+    displayProducts(myProducts);
+</script>
+
+</body>
+</html>
